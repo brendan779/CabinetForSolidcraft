@@ -1600,6 +1600,12 @@ const LONGEST_KICK: f64 = 2700.0;
 /// not one per cabinet: it passes fillers, and stops at anything that reaches the floor in its way.
 /// The first cabinet carries it. Past [`LONGEST_KICK`] it joins over a leg, where it can be fixed.
 fn one_kick_per_stretch(run: &Run, out: &mut [PartList]) {
+    // Only a board facing along the run joins it: an L-corner's second leg faces across, and its
+    // kick stays its own.
+    fn along(list: &PartList) -> impl Iterator<Item = &Part> {
+        list.by_role(PartRole::Plinth)
+            .filter(|p| p.thickness_axis == Axis::Y)
+    }
     struct Stretch {
         first: usize,
         cabinets: Vec<usize>,
@@ -1613,7 +1619,7 @@ fn one_kick_per_stretch(run: &Run, out: &mut [PartList]) {
         if !matches!(line_of(run, j), Line::Floor | Line::Both) {
             continue;
         }
-        let plinth = out[j].by_role(PartRole::Plinth).next().map(|p| p.bounds);
+        let plinth = along(&out[j]).next().map(|p| p.bounds);
         let span = (places[j].x, places[j].x + item_width(run, j));
         let joins = match item {
             RunItem::Cabinet(c) => {
@@ -1624,19 +1630,24 @@ fn one_kick_per_stretch(run: &Run, out: &mut [PartList]) {
             _ => false,
         };
         let cabinet = matches!(item, RunItem::Cabinet(_)) && joins;
+        // A cabinet passes the board on only at an end its own board reaches: an L-corner's stops
+        // short of its second leg, whose own kick is there.
+        let reaches = |end: f64| {
+            plinth.is_some_and(|p| (p.min.x - end).abs() < 1e-6 || (p.max().x - end).abs() < 1e-6)
+        };
+        let (from_left, to_right) = (reaches(span.0), reaches(span.1));
         // A seen end's board reaches the floor, so the kick stops at it.
         let board = |name: &str| out[j].parts.iter().any(|p| p.name.ends_with(name));
         let same = |a: &Stretch| {
-            let first = out[a.first]
-                .by_role(PartRole::Plinth)
-                .next()
-                .map(|p| p.bounds);
+            let first = along(&out[a.first]).next().map(|p| p.bounds);
             matches!((first, plinth), (Some(f), Some(p))
                 if (f.min.y - p.min.y).abs() < 1e-6
                     && (f.size.z - p.size.z).abs() < 1e-6
                     && (f.size.y - p.size.y).abs() < 1e-6)
         };
-        if !joins || (cabinet && (board(".SeenEndLeft") || !open.as_ref().is_none_or(same))) {
+        if !joins
+            || (cabinet && (board(".SeenEndLeft") || !from_left || !open.as_ref().is_none_or(same)))
+        {
             if let Some(s) = open.take() {
                 stretches.push(s);
             }
@@ -1656,7 +1667,7 @@ fn one_kick_per_stretch(run: &Run, out: &mut [PartList]) {
             });
             s.cabinets.push(j);
             s.x.1 = s.x.1.max(p.max().x);
-            if board(".SeenEndRight") {
+            if board(".SeenEndRight") || !to_right {
                 stretches.extend(open.take());
             }
         } else if let Some(s) = open.as_mut() {
@@ -1668,11 +1679,7 @@ fn one_kick_per_stretch(run: &Run, out: &mut [PartList]) {
     stretches.extend(open);
     for s in stretches {
         let lone = s.cabinets.len() == 1 && {
-            let p = out[s.first]
-                .by_role(PartRole::Plinth)
-                .next()
-                .unwrap()
-                .bounds;
+            let p = along(&out[s.first]).next().unwrap().bounds;
             (p.min.x - s.x.0).abs() < 1e-6 && (p.max().x - s.x.1).abs() < 1e-6
         };
         if lone {
@@ -1685,19 +1692,15 @@ fn one_kick_per_stretch(run: &Run, out: &mut [PartList]) {
             .filter(|h| crate::cad::is_leg(&h.item))
             .map(|h| h.at.x)
             .collect();
-        let template = out[s.first]
-            .by_role(PartRole::Plinth)
-            .next()
-            .unwrap()
-            .clone();
+        let template = along(&out[s.first]).next().unwrap().clone();
         for &j in &s.cabinets {
             let old: Vec<String> = out[j]
                 .parts
                 .iter()
-                .filter(|p| p.role == PartRole::Plinth)
+                .filter(|p| p.role == PartRole::Plinth && p.thickness_axis == Axis::Y)
                 .map(|p| p.name.clone())
                 .collect();
-            out[j].parts.retain(|p| p.role != PartRole::Plinth);
+            out[j].parts.retain(|p| !old.contains(&p.name));
             // Clips stay with their own cabinet, whichever board they hold.
             let bottom = format!("{}.{}", out[j].cabinet, PartRole::Bottom.code());
             for h in &mut out[j].hardware {
@@ -4278,6 +4281,63 @@ mod tests {
             .flat_map(|l| l.by_role(PartRole::Plinth))
             .map(|p| (p.name.clone(), p.bounds.min.x, p.bounds.max().x))
             .collect()
+    }
+
+    /// An L-corner's second leg faces across the run, so its toe kick isn't part of the run's
+    /// shared board: it stays, under the second door (owner, 2026-12-02: legs showed there).
+    #[test]
+    fn an_l_corner_in_a_run_keeps_the_toe_kick_under_its_second_leg() {
+        let mut corner = Cabinet::new("C1", CabinetKind::CornerBase);
+        corner.standard.toe_kick = crate::model::ToeKick::LegsAndPlinth;
+        corner.corner.side = crate::model::HingeSide::Right;
+        let lists = build_run(&line_up(vec![
+            legged("B1", 600.0),
+            RunItem::Cabinet(Box::new(corner)),
+        ]))
+        .unwrap();
+        let second = lists[1]
+            .part("C1.Plinth2")
+            .expect("the second leg's toe kick");
+        assert_eq!(second.thickness_axis, Axis::X);
+        // The run's own board still runs on along both cabinets' fronts.
+        let along: Vec<_> = kicks(&lists)
+            .into_iter()
+            .filter(|(n, _, _)| n != "C1.Plinth2")
+            .collect();
+        assert_eq!(along.len(), 1, "{along:?}");
+        assert!((along[0].1 - 0.0).abs() < 1e-6, "{along:?}");
+    }
+
+    /// A left-hand L-corner after a base: its main kick stops short of its second leg, so the
+    /// base's board stops at the corner instead of running through the second leg's kick.
+    #[test]
+    fn a_shared_toe_kick_stops_where_an_l_corners_second_leg_starts() {
+        let mut corner = Cabinet::new("C1", CabinetKind::CornerBase);
+        corner.standard.toe_kick = crate::model::ToeKick::LegsAndPlinth;
+        let lists = build_run(&line_up(vec![
+            legged("B1", 600.0),
+            RunItem::Cabinet(Box::new(corner)),
+            legged("B2", 600.0),
+        ]))
+        .unwrap();
+        let second = lists[1]
+            .part("C1.Plinth2")
+            .expect("the second leg's toe kick")
+            .bounds;
+        for (name, from, to) in kicks(&lists) {
+            if name != "C1.Plinth2" {
+                assert!(
+                    to <= second.min.x + 1e-6 || from >= second.max().x - 1e-6,
+                    "{name} {from}..{to} crosses {second:?}"
+                );
+            }
+        }
+        // The corner's own board and B2's still join on its right.
+        assert!(
+            kicks(&lists)
+                .iter()
+                .any(|(_, from, to)| *from < 1500.0 && *to > 1500.0)
+        );
     }
 
     #[test]

@@ -895,6 +895,14 @@ final class ProjectModel {
         guard let json = try? newCabinet(id: id, kind: kind) else { return }
         var cab = CabinetDoc(id: id, json: json)
         cab.standard = projectStandard
+        // A new cabinet goes on the end of its line: an L-corner there turns its return to the
+        // right, coming forward past the end rather than in front of its neighbour (owner,
+        // 2026-12-02). First on an empty line, it stays left-handed.
+        let notInLine = ["benchtop", "splashback", "cornice", "light_rail", "walls"]
+        if ["corner_base", "corner_wall"].contains(kind),
+           cabinets.contains(where: { $0.isUpper == cab.isUpper && !notInLine.contains($0.kind) }) {
+            cab.cornerSide = "right"
+        }
         cabinets.append(cab)
         selection = id
         changed()
