@@ -25,6 +25,8 @@ pub enum HardwareKind {
     Lighting,
     /// A kitchen sink: its cut-out sizes and its model (BENCH-15a).
     Sink,
+    /// A sink mixer: its hole, height, reach and the thickest top it fixes through (BENCH-15e).
+    Tap,
     Other,
 }
 

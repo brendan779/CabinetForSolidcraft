@@ -72,6 +72,10 @@ const FILES: &[(&str, &str)] = &[
         include_str!("../../../catalog/hardware/abi-sinks.json"),
     ),
     (
+        "abi-taps.json",
+        include_str!("../../../catalog/hardware/abi-taps.json"),
+    ),
+    (
         "festool-domino.json",
         include_str!("../../../catalog/hardware/festool-domino.json"),
     ),

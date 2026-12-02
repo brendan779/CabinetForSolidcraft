@@ -607,8 +607,8 @@ struct PieceSection: View {
                 }
                 ForEach(bases, id: \.id) { base in
                     HStack(spacing: 6) {
-                        Text(base.id).monospaced()
-                        Spacer()
+                        Text(base.id).monospaced().fixedSize()
+                        Spacer(minLength: 4)
                         let kind = cab.cutout(over: base.id)
                         Menu {
                             Button("None") {
@@ -639,12 +639,18 @@ struct PieceSection: View {
                                 Label("Sinks from the catalog", systemImage: "drop")
                             }
                         } label: {
+                            // A catalog sink's long name shortens rather than squeezing the row.
                             Label(cab.cutoutName(over: base.id) ?? "None",
                                   systemImage: kind == nil ? "circle.dashed" : kind == "sink" ? "drop" : "flame")
+                                .lineLimit(1)
+                                .truncationMode(.middle)
                         }
                         .menuStyle(.borderlessButton)
-                        .fixedSize()
+                        .fixedSize(horizontal: false, vertical: true)
                         .help("The sink or cooktop cut-out centred over \(base.id), from the job's appliances")
+                    }
+                    if cab.cutout(over: base.id) == "sink" {
+                        TapRow(cab: cab, over: base.id)
                     }
                 }
                 AppliancesEditor()
@@ -2291,3 +2297,74 @@ struct SizeField: View {
         }
     }
 }
+
+/// A sink's mixer tap (BENCH-15e): one of the catalog's, or none, and where along the sink its
+/// hole goes (over a double sink's left or right bowl, or the middle).
+struct TapRow: View {
+    @Environment(ProjectModel.self) private var project
+    let cab: CabinetDoc
+    let over: String
+
+    var body: some View {
+        let tap = cab.cutoutTap(over: over)
+        let taps = ProjectModel.catalogTaps
+        let chosen = taps.first { $0["id"] as? String == tap }
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                Text("Tap").foregroundStyle(.secondary)
+                Spacer()
+                Menu {
+                    Button("No tap, just the hole") { set(nil) }
+                    Divider()
+                    ForEach(taps.indices, id: \.self) { i in
+                        let t = taps[i]
+                        Button {
+                            set(t["id"] as? String)
+                        } label: {
+                            Text(t["name"] as? String ?? "Tap")
+                            Text(detail(t))
+                        }
+                    }
+                } label: {
+                    Label((chosen?["name"] as? String)?.replacingOccurrences(of: "ABI Interiors ", with: "") ?? "No tap",
+                          systemImage: "spigot")
+                }
+                .menuStyle(.borderlessButton)
+                .fixedSize()
+                .help(chosen.map(detail) ?? "A mixer from ABI Interiors stands on the top at the sink's tap hole")
+            }
+            if tap != nil {
+                // Over a double's bowls: a quarter of the sink's width either side of its middle.
+                let quarter = (cab.cutoutWidth(over: over) / 4).rounded()
+                let offset = cab.cutoutTapOffset(over: over)
+                HStack(spacing: 6) {
+                    Spacer()
+                    ForEach([("Left", -quarter), ("Centre", 0), ("Right", quarter)], id: \.0) { title, value in
+                        Button(title) {
+                            withAnimation(.snappy) { var c = cab; c.setCutoutTap(over: over, tap: tap, offset: value); project.selected = c }
+                        }
+                        .buttonStyle(ChipStyle(selected: abs(offset - value) < 0.5))
+                        .accessibilityLabel("Tap \(title.lowercased())")
+                    }
+                }
+            }
+        }
+        .padding(.leading, 12)
+    }
+
+    private func set(_ id: String?) {
+        withAnimation(.snappy) {
+            var c = cab
+            c.setCutoutTap(over: over, tap: id, offset: id == nil ? nil : cab.cutoutTapOffset(over: over))
+            project.selected = c
+        }
+    }
+
+    private func detail(_ t: [String: Any]) -> String {
+        let n = { (k: String) in (t[k] as? NSNumber).map { String(Int($0.doubleValue.rounded())) } }
+        var parts = ["\(n("height") ?? "?") mm tall", "reach \(n("reach") ?? "?")", "\(n("hole") ?? "35") mm hole"]
+        if let top = n("max_top") { parts.append("tops up to \(top) mm") }
+        return parts.joined(separator: " · ")
+    }
+}
+

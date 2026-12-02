@@ -1,0 +1,201 @@
+{
+  "brand": "ABI Interiors",
+  "website": "https://www.abiinteriors.com.au",
+  "notes": "ABI kitchen taps (BENCH-15e), from the BIM library downloads: height above the top, the spout's reach, the base, the thickest benchtop the fixing takes and the hole, from the spec drawings and product notes; models re-oriented from the IFC, the top's surface at Z = 0 and the spout to -Y. Not verified by a person.",
+  "items": [
+    {
+      "id": "tap.abi.elysian-kitchen-mixer",
+      "brand": "ABI Interiors",
+      "article": "ABI-TAP-ELYSIAN-KITCHEN-MIXER",
+      "family": "ABI Elysian",
+      "variant": "Elysian Kitchen Mixer",
+      "kind": "tap",
+      "parameters": {
+        "height": 372,
+        "reach": 188,
+        "hole_diameter": 35,
+        "base_diameter": 50,
+        "max_benchtop_thickness": 30,
+        "price_aud": 324.9
+      },
+      "source": {
+        "url": "ABI Interiors Elysian Kitchen Mixer (https://www.abiinteriors.com.au/product/elysian-kitchen-mixer/); price and SKU 10357LF for the Brushed Brass finish; finishes Brushed Brass, Brushed Copper, Brushed Gunmetal, Brushed Nickel, Chrome, Matte Black, White, Tumbled Aged Brass (product.txt of the BIMobject download); height, reach, base and thickest benchtop from ABI's spec drawing Elysian Kitchen Mixer_SPEC.jpg (\"dimensions are nominal measurements only\"); the hole not in this tap's notes: ABI's 35 mm, as its kitchen taps' notes print it (Elysian and Kingsley commercial pull-outs) and its FAQ advises (Elysian Commercial 3-Way Pull-out Filter Tap); model from the product's IFC by scripts/import-abi-taps.py",
+        "document_date": "2026-10-31",
+        "retrieved": "2026-12-02",
+        "verified": false
+      }
+    },
+    {
+      "id": "tap.abi.eden-square-kitchen-mixer",
+      "brand": "ABI Interiors",
+      "article": "ABI-TAP-EDEN-SQUARE-KITCHEN-MIXER",
+      "family": "ABI Eden",
+      "variant": "Eden Square Kitchen Mixer",
+      "kind": "tap",
+      "parameters": {
+        "height": 310,
+        "reach": 203,
+        "hole_diameter": 35,
+        "base_diameter": 50,
+        "max_benchtop_thickness": 35
+      },
+      "source": {
+        "url": "ABI Interiors Eden Square Kitchen Mixer (https://www.abiinteriors.co.uk/product/eden-square-kitchen-mixer/); price and SKU 13347 for the Brushed Brass finish; finishes as listed (product.txt of the BIMobject download); height, reach, base and thickest benchtop from ABI's spec drawing Eden_KitchenMixer_Spec_V2.jpg (\"dimensions are nominal measurements only\"); the hole not in this tap's notes: ABI's 35 mm, as its kitchen taps' notes print it (Elysian and Kingsley commercial pull-outs) and its FAQ advises (Elysian Commercial 3-Way Pull-out Filter Tap); model from the product's IFC by scripts/import-abi-taps.py",
+        "document_date": "2026-10-31",
+        "retrieved": "2026-12-02",
+        "verified": false
+      }
+    },
+    {
+      "id": "tap.abi.elysian-commercial-pull-out-kitchen-mixer",
+      "brand": "ABI Interiors",
+      "article": "ABI-TAP-ELYSIAN-COMMERCIAL-PULL-OUT-KITCHEN-MIXER",
+      "family": "ABI Elysian",
+      "variant": "Elysian Commercial Pull-Out Kitchen Mixer",
+      "kind": "tap",
+      "parameters": {
+        "height": 438,
+        "reach": 228,
+        "hole_diameter": 35,
+        "base_diameter": 54,
+        "max_benchtop_thickness": 50,
+        "price_aud": 619.9
+      },
+      "source": {
+        "url": "ABI Interiors Elysian Commercial Pull-Out Kitchen Mixer (https://www.abiinteriors.com.au/product/elysian-commercial-pull-out-kitchen-mixer-antique-aurum/); price and SKU 17257 for the Antique Aurum finish; finishes Brushed Brass, Brushed Copper, Brushed Gunmetal, Matte Black, Stainless Steel, White, Antique Aurum, Antique Bronze, Antique Slate, Antique Steel, Tumbled Aged Brass (product.txt of the BIMobject download); height, reach, base and thickest benchtop from ABI's spec drawing Elysian_Commercial_Pull-Out_Kitchen_Mixer_SPEC.jpg (\"dimensions are nominal measurements only\"); the hole from its product notes; model from the product's IFC by scripts/import-abi-taps.py",
+        "document_date": "2026-10-31",
+        "retrieved": "2026-12-02",
+        "verified": false
+      }
+    },
+    {
+      "id": "tap.abi.elysian-sensor-commercial-pull-out-kitchen-mixer",
+      "brand": "ABI Interiors",
+      "article": "ABI-TAP-ELYSIAN-SENSOR-COMMERCIAL-PULL-OUT-KITCHEN-MIXER",
+      "family": "ABI Elysian",
+      "variant": "Elysian Sensor Commercial Pull-Out Kitchen Mixer",
+      "kind": "tap",
+      "parameters": {
+        "height": 438,
+        "reach": 228,
+        "hole_diameter": 35,
+        "base_diameter": 54,
+        "max_benchtop_thickness": 50,
+        "price_aud": 1024.9
+      },
+      "source": {
+        "url": "ABI Interiors Elysian Sensor Commercial Pull-Out Kitchen Mixer (https://www.abiinteriors.com.au/product/elysian-sensor-commercial-pull-out-kitchen-mixer/); price and SKU 14614 for the Brushed Brass finish; finishes Brushed Brass, Brushed Copper, Brushed Gunmetal, Matte Black, Stainless Steel, White (product.txt of the BIMobject download); height, reach, base and thickest benchtop from ABI's spec drawing ELYSIAN_SENSOR_COMMERCIAL_PULL-OUT_KITCHEN_MIXER_SPEC.jpg (\"dimensions are nominal measurements only\"); the hole from its product notes; model from the product's IFC by scripts/import-abi-taps.py",
+        "document_date": "2026-10-31",
+        "retrieved": "2026-12-02",
+        "verified": false
+      }
+    },
+    {
+      "id": "tap.abi.elysian-commercial-3-way-pull-out-filter-tap",
+      "brand": "ABI Interiors",
+      "article": "ABI-TAP-ELYSIAN-COMMERCIAL-3-WAY-PULL-OUT-FILTER-TAP",
+      "family": "ABI Elysian",
+      "variant": "Elysian Commercial 3-Way Pull-out Filter Tap",
+      "kind": "tap",
+      "parameters": {
+        "height": 461,
+        "reach": 228,
+        "hole_diameter": 35,
+        "base_diameter": 54,
+        "max_benchtop_thickness": 45,
+        "price_aud": 884.9
+      },
+      "source": {
+        "url": "ABI Interiors Elysian Commercial 3-Way Pull-out Filter Tap (https://www.abiinteriors.com.au/product/elysian-commercial-3-way-pull-out-filter-tap/); price and SKU 16149 for the Brushed Brass finish; finishes Brushed Brass, Brushed Copper, Brushed Gunmetal, Matte Black, Stainless Steel, White, Antique Aurum, Antique Bronze, Antique Slate, Antique Steel (product.txt of the BIMobject download); height, reach, base and thickest benchtop from ABI's spec drawing Elysian_Commercial_3-Way_Pull-Out_Filter_Tap_SPEC.jpg (\"dimensions are nominal measurements only\"); the hole from its product notes; model from the product's IFC by scripts/import-abi-taps.py",
+        "document_date": "2026-10-31",
+        "retrieved": "2026-12-02",
+        "verified": false
+      }
+    },
+    {
+      "id": "tap.abi.kingsley-kitchen-mixer",
+      "brand": "ABI Interiors",
+      "article": "ABI-TAP-KINGSLEY-KITCHEN-MIXER",
+      "family": "ABI Kingsley",
+      "variant": "Kingsley Kitchen Mixer",
+      "kind": "tap",
+      "parameters": {
+        "height": 370,
+        "reach": 188,
+        "hole_diameter": 35,
+        "base_diameter": 55,
+        "max_benchtop_thickness": 35,
+        "price_aud": 414.9
+      },
+      "source": {
+        "url": "ABI Interiors Kingsley Kitchen Mixer (https://www.abiinteriors.com.au/product/kingsley-kitchen-mixer/); price and SKU 14008LF for the Brushed Brass finish; finishes Brushed Brass, Brushed Copper, Brushed Nickel, Chrome, Matte Black, Tumbled Aged Brass (product.txt of the BIMobject download); height, reach, base and thickest benchtop from ABI's spec drawing Kingsley_Kitchen_Mixer_SPEC.jpg (\"dimensions are nominal measurements only\"); the hole not in this tap's notes: ABI's 35 mm, as its kitchen taps' notes print it (Elysian and Kingsley commercial pull-outs) and its FAQ advises (Elysian Commercial 3-Way Pull-out Filter Tap); model from the product's IFC by scripts/import-abi-taps.py",
+        "document_date": "2026-10-31",
+        "retrieved": "2026-12-02",
+        "verified": false
+      }
+    },
+    {
+      "id": "tap.abi.kingsley-commercial-pull-out-kitchen-mixer",
+      "brand": "ABI Interiors",
+      "article": "ABI-TAP-KINGSLEY-COMMERCIAL-PULL-OUT-KITCHEN-MIXER",
+      "family": "ABI Kingsley",
+      "variant": "Kingsley Commercial Pull-Out Kitchen Mixer",
+      "kind": "tap",
+      "parameters": {
+        "height": 443,
+        "reach": 228,
+        "hole_diameter": 35,
+        "base_diameter": 57,
+        "price_aud": 689.9
+      },
+      "source": {
+        "url": "ABI Interiors Kingsley Commercial Pull-Out Kitchen Mixer (https://www.abiinteriors.com.au/product/kingsley-commercial-pull-out-kitchen-mixer-brushed-brass/); price and SKU 16907 for the Brushed Brass finish; finishes Brushed Brass, Brushed Copper, Matte Black, Polished Stainless, Stainless Steel (product.txt of the BIMobject download); height, reach, base and thickest benchtop from ABI's spec drawing Kingsley_Commercial_Pull-Out_Kitchen_Mixer_SPEC2.jpg (\"dimensions are nominal measurements only\"); the hole from its product notes; model from the product's IFC by scripts/import-abi-taps.py",
+        "document_date": "2026-10-31",
+        "retrieved": "2026-12-02",
+        "verified": false
+      }
+    },
+    {
+      "id": "tap.abi.namika-kitchen-mixer",
+      "brand": "ABI Interiors",
+      "article": "ABI-TAP-NAMIKA-KITCHEN-MIXER",
+      "family": "ABI Namika",
+      "variant": "Namika Kitchen Mixer",
+      "kind": "tap",
+      "parameters": {
+        "height": 372,
+        "reach": 188,
+        "hole_diameter": 35,
+        "price_aud": 389.9
+      },
+      "source": {
+        "url": "ABI Interiors Namika Kitchen Mixer (https://www.abiinteriors.com.au/product/namika-kitchen-mixer/); price and SKU 15650LF for the Brushed Brass finish; finishes Brushed Brass, Brushed Copper, Brushed Gunmetal, Brushed Nickel (product.txt of the BIMobject download); height, reach, base and thickest benchtop from ABI's spec drawing Nami_-_Kitchen_Mixer_GALLERY_SPEC-01.jpg (\"dimensions are nominal measurements only\"); the hole not in this tap's notes: ABI's 35 mm, as its kitchen taps' notes print it (Elysian and Kingsley commercial pull-outs) and its FAQ advises (Elysian Commercial 3-Way Pull-out Filter Tap); model from the product's IFC by scripts/import-abi-taps.py",
+        "document_date": "2026-10-31",
+        "retrieved": "2026-12-02",
+        "verified": false
+      }
+    },
+    {
+      "id": "tap.abi.nesso-kitchen-mixer",
+      "brand": "ABI Interiors",
+      "article": "ABI-TAP-NESSO-KITCHEN-MIXER",
+      "family": "ABI Nesso",
+      "variant": "Nesso Kitchen Mixer",
+      "kind": "tap",
+      "parameters": {
+        "height": 297,
+        "reach": 174,
+        "hole_diameter": 35,
+        "base_diameter": 98,
+        "max_benchtop_thickness": 30,
+        "price_aud": 419.9
+      },
+      "source": {
+        "url": "ABI Interiors Nesso Kitchen Mixer (https://www.abiinteriors.com.au/product/nesso-kitchen-mixer/); price and SKU 16559 for the Brushed Brass finish; finishes Brushed Brass, Brushed Copper, Brushed Gunmetal, Matte Black, Stainless Steel (product.txt of the BIMobject download); height, reach, base and thickest benchtop from ABI's spec drawing Nesso_Kitchen_Mixer_SPEC.jpg (\"dimensions are nominal measurements only\"); the hole not in this tap's notes: ABI's 35 mm, as its kitchen taps' notes print it (Elysian and Kingsley commercial pull-outs) and its FAQ advises (Elysian Commercial 3-Way Pull-out Filter Tap); model from the product's IFC by scripts/import-abi-taps.py",
+        "document_date": "2026-10-31",
+        "retrieved": "2026-12-02",
+        "verified": false
+      }
+    }
+  ]
+}

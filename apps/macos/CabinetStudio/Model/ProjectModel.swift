@@ -294,12 +294,52 @@ struct CabinetDoc: Identifiable, Hashable, Codable {
     /// it.
     mutating func setCutout(over id: String, template: [String: Any]?) {
         update { o in
+            let old = (o["cutouts"] as? [[String: Any]] ?? []).first { $0["over"] as? String == id }
             var list = (o["cutouts"] as? [[String: Any]] ?? []).filter { $0["over"] as? String != id }
             if var t = template {
                 t["over"] = id
+                // A new sink keeps the tap chosen for the old one.
+                if t["kind"] as? String == "sink" {
+                    for k in ["tap", "tap_offset"] { t[k] = old?[k] }
+                }
                 list.append(t)
             }
             o["cutouts"] = list.isEmpty ? nil : list
+        }
+    }
+
+    private func cutoutDict(over id: String) -> [String: Any]? {
+        (object["cutouts"] as? [[String: Any]])?.first { $0["over"] as? String == id }
+    }
+
+    /// Benchtop: the catalog tap on the sink over cabinet `id` (BENCH-15e), if any.
+    func cutoutTap(over id: String) -> String? {
+        (cutoutDict(over: id)?["tap"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+    }
+
+    /// The tap hole's place along the sink over cabinet `id`, from its middle (+ to the right).
+    func cutoutTapOffset(over id: String) -> Double {
+        (cutoutDict(over: id)?["tap_offset"] as? NSNumber)?.doubleValue ?? 0
+    }
+
+    /// The sink cut-out's width over cabinet `id`: its template's, for placing the tap.
+    func cutoutWidth(over id: String) -> Double {
+        (cutoutDict(over: id)?["width"] as? NSNumber)?.doubleValue ?? 0
+    }
+
+    /// Sets the tap and its place on the sink over cabinet `id`; a nil tap clears both.
+    mutating func setCutoutTap(over id: String, tap: String?, offset: Double? = nil) {
+        update { o in
+            guard var list = o["cutouts"] as? [[String: Any]],
+                  let i = list.firstIndex(where: { $0["over"] as? String == id }) else { return }
+            if let tap {
+                list[i]["tap"] = tap
+                if let offset { list[i]["tap_offset"] = offset }
+            } else {
+                list[i]["tap"] = nil
+                list[i]["tap_offset"] = nil
+            }
+            o["cutouts"] = list
         }
     }
 
@@ -310,6 +350,7 @@ struct CabinetDoc: Identifiable, Hashable, Codable {
             for i in list.indices where list[i]["name"] as? String == name {
                 var t = template
                 t["over"] = list[i]["over"]
+                for k in ["tap", "tap_offset"] { t[k] = list[i][k] }
                 list[i] = t
             }
             o["cutouts"] = list
@@ -1062,6 +1103,10 @@ final class ProjectModel {
 
     /// The job's sink and cooktop templates, each the core's `Appliance` as a dictionary.
     /// The catalog's sinks as cut-out templates (BENCH-15a), read once.
+    /// The catalog's sink taps, for the tap picker: id, name, height, reach, hole, max_top.
+    static let catalogTaps: [[String: Any]] =
+        (try? JSONSerialization.jsonObject(with: Data(catalogTapsJson().utf8))) as? [[String: Any]] ?? []
+
     static let catalogSinks: [[String: Any]] =
         (try? JSONSerialization.jsonObject(with: Data(catalogSinksJson().utf8))) as? [[String: Any]] ?? []
 

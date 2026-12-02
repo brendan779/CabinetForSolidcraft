@@ -912,6 +912,24 @@ pub fn catalog_sinks_json() -> String {
         .unwrap_or_else(|_| "[]".into())
 }
 
+/// The catalog's sink taps (BENCH-15e) for the tap picker: id, name, and what the picker shows.
+#[uniffi::export]
+pub fn catalog_taps_json() -> String {
+    let taps: Vec<serde_json::Value> = cabinet_core::hardware::items()
+        .iter()
+        .filter(|h| h.kind == cabinet_catalog::HardwareKind::Tap)
+        .map(|h| {
+            let p = |k: &str| h.param(k).ok();
+            serde_json::json!({
+                "id": h.id, "name": format!("{} {}", h.brand, h.variant),
+                "height": p("height"), "reach": p("reach"), "hole": p("hole_diameter"),
+                "max_top": p("max_benchtop_thickness"),
+            })
+        })
+        .collect();
+    serde_json::to_string(&taps).unwrap_or_else(|_| "[]".into())
+}
+
 #[uniffi::export]
 pub fn build(cabinet_json: String) -> Result<BuildSummary, CoreError> {
     let cab = parse(&cabinet_json)?;
@@ -3315,6 +3333,18 @@ mod tests {
                 assert_eq!(text.contains("No stock for S01"), !fits);
             }
         }
+    }
+
+    #[test]
+    fn the_tap_picker_lists_every_catalog_tap_with_its_hole() {
+        let taps: Vec<serde_json::Value> = serde_json::from_str(&catalog_taps_json()).unwrap();
+        assert_eq!(taps.len(), 9);
+        let elysian = taps
+            .iter()
+            .find(|t| t["id"] == "tap.abi.elysian-kitchen-mixer")
+            .unwrap();
+        assert_eq!(elysian["hole"], 35.0);
+        assert_eq!(elysian["max_top"], 30.0);
     }
 
     #[test]

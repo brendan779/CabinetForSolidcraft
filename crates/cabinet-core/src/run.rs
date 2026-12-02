@@ -477,6 +477,14 @@ pub struct Cutout {
     pub tap_hole: Option<f64>,
     #[serde(default = "Cutout::default_tap_hole_behind")]
     pub tap_hole_behind: f64,
+    /// The catalog tap on a sink (BENCH-15e): its hole sets the tap hole's size, and its model is
+    /// drawn standing on the top. Empty: just the hole.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub tap: String,
+    /// The tap hole's centre along the run from the cut-out's middle (+ to the right): over a
+    /// double sink's bowl, or to one side.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub tap_offset: f64,
 }
 
 impl Cutout {
@@ -494,6 +502,8 @@ impl Cutout {
             tap_hole: None,
             tap_hole_behind: Self::default_tap_hole_behind(),
             product: String::new(),
+            tap: String::new(),
+            tap_offset: 0.0,
         }
     }
 
@@ -507,8 +517,13 @@ impl Cutout {
         TAP_HOLE_BEHIND
     }
 
-    /// The tap hole's diameter: the template's, or ours behind a sink.
+    /// The tap hole's diameter: the chosen tap's, else the template's, or ours behind a sink.
     pub fn tap_hole_diameter(&self) -> f64 {
+        if self.kind == CutoutKind::Sink
+            && let Ok(d) = crate::hardware::item(&self.tap).and_then(|t| t.param("hole_diameter"))
+        {
+            return d;
+        }
         match (self.tap_hole, self.kind) {
             (Some(d), _) => d,
             (None, CutoutKind::Sink) => TAP_HOLE_DIAMETER,
@@ -578,6 +593,8 @@ impl Appliance {
             tap_hole: self.tap_hole,
             tap_hole_behind: self.tap_hole_behind,
             product: self.product.clone(),
+            tap: String::new(),
+            tap_offset: 0.0,
         }
     }
 
@@ -2275,15 +2292,53 @@ fn cutouts(b: &Benchtop, top: &mut PartList, lists: &[PartList]) {
         }
         if c.kind == CutoutKind::Sink && tap > 0.0 {
             let y = bounds.max().y + c.tap_hole_behind;
-            if y + tap / 2.0 < pb.max().y {
+            let x = mid + c.tap_offset;
+            let on_top = x - tap / 2.0 > pb.min.x && x + tap / 2.0 < pb.max().x;
+            if y + tap / 2.0 < pb.max().y && on_top {
                 top.operations.push(Operation::Bore {
                     part: piece.name.clone(),
-                    at: Vec3::new(mid, y, pb.max().z),
+                    at: Vec3::new(x, y, pb.max().z),
                     direction: Dir::new(Axis::Z, false),
                     diameter: tap,
                     depth: pb.size.z,
                     purpose: BorePurpose::TapHole,
                 });
+                if let Ok(t) = crate::hardware::item(&c.tap) {
+                    top.hardware.push(crate::part::HardwarePlacement {
+                        item: t.id.clone(),
+                        description: format!("{} {}", t.brand, t.variant),
+                        at: Vec3::new(x, y, pb.max().z),
+                        part: piece.name.clone(),
+                        quantity: 1,
+                    });
+                    // Its fixing takes a top up to so thick, as its maker prints it.
+                    if let Ok(most) = t.param("max_benchtop_thickness")
+                        && pb.size.z > most + 1e-6
+                    {
+                        top.warnings.push(format!(
+                            "the {} over {} fixes through tops up to {most:.0} mm; this top is {:.0} mm",
+                            t.variant, c.over, pb.size.z
+                        ));
+                    }
+                    // Its spout should land over the sink.
+                    if let Ok(reach) = t.param("reach") {
+                        let spout = y - reach;
+                        if spout < bounds.min.y || spout > bounds.max().y {
+                            top.warnings.push(format!(
+                                "the {}'s spout over {} reaches {reach:.0} mm, to {:.0} mm {} the sink",
+                                t.variant,
+                                c.over,
+                                if spout < bounds.min.y { bounds.min.y - spout } else { spout - bounds.max().y },
+                                if spout < bounds.min.y { "past the front of" } else { "short of" }
+                            ));
+                        }
+                    }
+                }
+            } else if !on_top {
+                top.warnings.push(format!(
+                    "the tap hole over {} is {:.0} mm along, off the benchtop",
+                    c.over, c.tap_offset
+                ));
             } else {
                 top.warnings.push(format!(
                     "no room behind the sink over {} for a tap hole",

@@ -294,10 +294,19 @@ pub fn cad_placements(list: &PartList) -> Vec<CadPlacement> {
             {
                 out.extend(light_profile(list, h, item, &mut next));
             } else if let Ok(item) = crate::hardware::item(&h.item)
-                && item.kind == cabinet_catalog::HardwareKind::Sink
+                && matches!(
+                    item.kind,
+                    cabinet_catalog::HardwareKind::Sink | cabinet_catalog::HardwareKind::Tap
+                )
             {
+                // A tap's model stands on the top at its hole, its spout to -Y, over the sink.
+                let (kind, label) = if item.kind == cabinet_catalog::HardwareKind::Tap {
+                    ("tap", "Tap")
+                } else {
+                    ("sink", "Sink")
+                };
                 out.push(CadPlacement {
-                    name: format!("{}.Sink{}", list.cabinet, next("sink")),
+                    name: format!("{}.{label}{}", list.cabinet, next(kind)),
                     item: item.id.clone(),
                     article: item.article.clone(),
                     side: Side::Left,

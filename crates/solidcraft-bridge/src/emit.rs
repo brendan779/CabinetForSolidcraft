@@ -667,6 +667,7 @@ pub fn models_for(
                 || p.item.starts_with("hafele.loox5.")
                 // A sink is part of the look: the render and the design build both show it.
                 || p.item.starts_with("sink.")
+                || p.item.starts_with("tap.")
                 || opening_hardware(&p.item)
         })
         .cloned()
